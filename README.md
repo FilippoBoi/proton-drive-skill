@@ -29,6 +29,12 @@ Phone and cloud sessions need a one-time setup on your PC and an environment wit
 ## How it works
 Proton publishes no stable public API; its Drive SDK is still a preview not meant for third parties. So the skill uses the desktop app's synced folder (local) or rclone's `protondrive` backend (cloud), which is built from reverse-engineered behaviour and may break when Proton updates its apps. The skill is a set of instructions and verified command recipes in [`skills/proton-drive`](skills/proton-drive). The recipes are tested in CI against an rclone alias remote (not against Proton itself).
 
+## How credentials are handled
+- The skill itself never reads, stores or prints a Proton login. **rclone** reads it, from its own configuration: `RCLONE_CONFIG_*` environment variables that you set in your cloud environment, or a config file.
+- Optional convenience for the plugin: a sensitive plugin option (`rclone_conf_b64`, kept in Claude Code's secure storage) and a session-start hook ([`hooks/hooks.json`](hooks/hooks.json)) that writes it to `~/.config/rclone/rclone.conf` with mode 600, only if no config exists there. The hook runs no other command.
+- The only network host the plugin declares is `mail.proton.me` (`network.hosts` in `plugin.json`); Proton's storage hosts for file data are returned by its API at run time.
+- Use a dedicated secondary Proton account: see [SECURITY.md](SECURITY.md).
+
 ## Known limits
 - Rules are followed, not enforced: review what Claude proposes before approving destructive actions, and keep your client's permission prompts on for shell commands.
 - Sees only the synced folder (local) or the configured alias (cloud); no sharing links, permissions or cloud-side version history.

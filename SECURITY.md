@@ -9,7 +9,7 @@ This skill can read, change and delete files in a Proton Drive, and in cloud mod
 - The rclone `protondrive` backend is unofficial and beta. Proton may change its behaviour at any time.
 
 ## Never share
-`rclone.conf`, the `PROTON_RCLONE_CONF_B64` value, or the output of `rclone config show` for a Proton remote. Treat them like a password and rotate the Proton password if they leak.
+the rclone config file, any `RCLONE_CONFIG_*` variable or the plugin's rclone config option, or the output of `rclone config show` for a Proton remote. Treat them like a password and rotate the Proton password if they leak.
 
 ## Reporting a vulnerability
 Please open a private security advisory on the repository (or contact the maintainer privately) instead of a public issue, especially for anything involving path escapes, credential exposure or bypassing confirmation.

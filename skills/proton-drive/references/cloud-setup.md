@@ -15,31 +15,43 @@ The rclone `protondrive` backend is unofficial and marked beta, since it relies 
 2. Run `rclone config`, choose `n` (new remote), name it `proton`, storage type `protondrive`, then enter the secondary account's username and password (and the mailbox password if the account uses Proton's two-password mode) and the current 2FA code (it expires in seconds).
 3. Check it: `rclone lsd proton:`
 4. In that account create the folder to work in (for example `Work`) and a sibling folder for backups (for example `_backups`). They must not contain one another.
-5. Save the remote to a file and add two alias remotes that point at those folders (change the folder names to yours):
+5. Decide how the login reaches rclone in the cloud environment. **This skill never reads or handles the login: rclone does.** Pick one:
 
-   ```ini
-   [work]
-   type = alias
-   remote = proton:Work
+   **A. Environment variables (recommended for phone sessions).** rclone can take a whole remote from variables named `RCLONE_CONFIG_<REMOTE>_<KEY>`. On your PC run `rclone config show proton`: every line `key = value` becomes a variable `RCLONE_CONFIG_PROTON_<KEY IN CAPITALS>`. Set these in the cloud environment (change the folder names to yours):
 
-   [backup]
-   type = alias
-   remote = proton:_backups
-   ```
+   | Variable | Value |
+   |---|---|
+   | `RCLONE_CONFIG_PROTON_TYPE` | `protondrive` |
+   | `RCLONE_CONFIG_PROTON_USERNAME` | `username` from the config |
+   | `RCLONE_CONFIG_PROTON_PASSWORD` | `password` from the config (rclone stores it obscured; copy that value as it is) |
+   | `RCLONE_CONFIG_PROTON_CLIENT_UID` | `client_uid` from the config |
+   | `RCLONE_CONFIG_PROTON_CLIENT_ACCESS_TOKEN` | `client_access_token` from the config |
+   | `RCLONE_CONFIG_PROTON_CLIENT_REFRESH_TOKEN` | `client_refresh_token` from the config |
+   | `RCLONE_CONFIG_PROTON_CLIENT_SALTED_KEY_PASS` | `client_salted_key_pass` from the config |
+   | `RCLONE_CONFIG_PROTON_MAILBOX_PASSWORD` | only if the account uses two-password mode |
+   | `RCLONE_CONFIG_WORK_TYPE` / `RCLONE_CONFIG_WORK_REMOTE` | `alias` / `proton:Work` |
+   | `RCLONE_CONFIG_BACKUP_TYPE` / `RCLONE_CONFIG_BACKUP_REMOTE` | `alias` / `proton:_backups` |
 
-   macOS/Linux: `rclone config show proton > proton.conf`, then append the block above to `proton.conf`.
-   Windows PowerShell: `rclone config show proton | Out-File proton.conf -Encoding ascii`, then add the block with a text editor.
-6. Turn the whole file into one base64 string:
-   - macOS/Linux: `base64 -w0 proton.conf` (on macOS: `base64 -i proton.conf`)
-   - Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("proton.conf"))`
+   **B. Plugin option (Claude Code with the plugin installed, Linux or macOS).** Put the three remotes in one file and give Claude Code the file as one base64 string when it asks for the plugin's "rclone config (base64)" option, which is kept in secure storage. A start-of-session hook then writes it to `~/.config/rclone/rclone.conf` if no rclone config exists there. This path has not been tested in a real Claude Code session by the author.
+   - Save the remote and append the aliases to it:
+     ```ini
+     [work]
+     type = alias
+     remote = proton:Work
 
-   Treat the string like a password: do not paste it in a chat, a repository or an issue. Delete `proton.conf` afterwards.
+     [backup]
+     type = alias
+     remote = proton:_backups
+     ```
+     macOS/Linux: `rclone config show proton > proton.conf`, then append the block above to `proton.conf`.
+   - Encode the file: `base64 -w0 proton.conf` (on macOS: `base64 -i proton.conf`).
+   - Delete `proton.conf` afterwards.
+
+   Treat every value above like a password: do not paste them in a chat, a repository or an issue.
 
 ## Cloud environment (claude.ai/code → environment settings)
-- **Environment variables** (personal environment):
-  - `PROTON_RCLONE_CONF_B64`: the string from step 6.
-  - Optional: `PROTON_DRIVE_EXCLUDE` (for example `Private/**,*.kdbx`), `PROTON_DRIVE_READ_ONLY=1` to forbid writes, `PROTON_DRIVE_LARGE_MB`.
-- **Network access:** allow the Proton API hosts. Proton does not document exact hosts for this use: start a session, run the health check in `cloud-mode.md`, and add each host that the proxy reports as blocked (typically names under `proton.me`). rclone's own host is needed only if you install it from inside the session.
+- **Environment variables** (personal environment): the variables of option A. Optional: `PROTON_DRIVE_EXCLUDE` (for example `Private/**,*.kdbx`), `PROTON_DRIVE_READ_ONLY=1` to forbid writes, `PROTON_DRIVE_LARGE_MB`.
+- **Network access:** allow `mail.proton.me` (the API host that rclone's Proton backend uses by default, taken from its source code). File data goes to storage hosts that Proton's API returns at run time, and the names are not known in advance: start a session, run the health check in `cloud-mode.md`, and add each additional host that the proxy reports as blocked.
 - **rclone in the container:** install it with the environment's setup script, following the install instructions linked above, so that `rclone version` works in a new session.
 
 ## Getting the skill into cloud sessions
@@ -49,7 +61,7 @@ Install it as a plugin (see the README) in the environment if your setup allows 
 Open the Code tab in the Claude app, start a session in the environment above, and ask in plain language ("list the files in Work", "rename the invoices from March"). The skill starts with a health check.
 
 ## Known issues and what to try
-- **Login fails after a while:** session tokens expire or rotate, and a container cannot keep refreshed tokens between sessions. Repeat steps 2, 3, 5 and 6 on your PC and update `PROTON_RCLONE_CONF_B64`. If this happens often, the cloud mode is not reliable enough for you.
+- **Login fails after a while:** session tokens expire or rotate, and a container cannot keep refreshed tokens between sessions. Repeat steps 2 and 3 on your PC and update the variables (option A) or the plugin option (option B). If this happens often, the cloud mode is not reliable enough for you.
 - **Upload says "already exists" after an interrupted transfer:** retry once; if it persists, remove the stale draft in the Proton web app.
 - **Stale listings:** rclone caches metadata; list the parent folder again after a minute.
 - **Slow or timed-out large transfers:** keep large files out of the working folder.

@@ -9,4 +9,5 @@
 
 ## 0.2.0
 - Markdown-only version, so the plugin directory can accept it. The code-enforced version is kept on the `scripted` branch.
+- Credentials: the skill no longer reads any credential. rclone reads `RCLONE_CONFIG_*` variables or its config; optional sensitive `userConfig` option plus a session-start hook; `network.hosts` declared.
 - Cloud mode now relies on rclone `alias` remotes (`work:`, `backup:`) as the boundary; delete means move into the backup folder.

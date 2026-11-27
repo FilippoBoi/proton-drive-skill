@@ -17,9 +17,9 @@ Read the reference for the mode you are in before touching any file.
 
 ## Choosing the mode
 
-- If rclone remotes `work` and `backup` exist (`rclone listremotes`) or the env var `PROTON_RCLONE_CONF_B64` is set, you are in **cloud mode**.
+- If `rclone listremotes` shows both `work:` and `backup:`, you are in **cloud mode**.
 - Otherwise, if the user is on their own computer with Proton Drive synced, use **local mode**. If `~/.proton-drive-skill/config.json` does not exist, ask which folder to use as root, then create it (see the local reference).
-- If neither applies, say what is missing and point to `references/cloud-setup.md`. Never try to log in to Proton yourself, and never ask the user to paste a password, token or rclone config into the chat.
+- If neither applies, say what is missing and point to `references/cloud-setup.md`. You never need to handle the Proton login: rclone reads it from its own configuration. Never try to log in yourself, and never ask the user to paste a password, token or rclone config into the chat.
 
 ## Rules
 
@@ -30,7 +30,7 @@ Read the reference for the mode you are in before touching any file.
 5. **Ask before anything destructive.** Overwrite, move or rename onto an existing name, delete, restore and pruning backups need an explicit yes from the user in this conversation, after you have shown exactly what will change (paths, sizes, what is replaced). An approval covers that one action only. A request like "clean up the folder" is not approval for the individual deletions it implies.
 6. **Preview bulk work.** For more than a couple of files (cleanup, renaming, reorganizing), list every affected path, show the plan, get approval, then execute. Where the tool offers it, do a dry run first (`rclone --dry-run`). Report failures instead of retrying silently.
 7. **Verify writes.** After writing, compare the size (and a checksum for local files) with the source, and say so. A command that exited successfully has not proved the file changed: rclone, for instance, skips a copy when size and modification time look equal unless told otherwise.
-8. **Protect secrets.** Never print, log, commit or summarize `rclone.conf`, `PROTON_RCLONE_CONF_B64`, or the output of `rclone config show`, `dump`, `obscure` or `reveal`. They give full access to the Proton account.
+8. **Protect secrets.** Never print, log, commit or summarize the rclone config file, any `RCLONE_CONFIG_*` variable, or the output of `rclone config show`, `dump`, `obscure` or `reveal`, and never run `env` or `printenv` without filtering. They give full access to the Proton account.
 9. **Leave app internals alone.** Skip sync metadata, `desktop.ini`, `.protondrive` and conflict copies; report conflict copies instead of resolving them.
 10. **Respect read-only.** If `PROTON_DRIVE_READ_ONLY` is set to `1` (cloud) or `read_only` is `true` in the config (local), do not write, move or delete anything.
 11. **Be honest about limits.** You cannot see sharing links, permissions or cloud-side version history. In local mode you cannot tell whether the app has finished uploading. In cloud mode the backend is beta: when a command fails oddly, report the error text and run the health check instead of guessing.

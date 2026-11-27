@@ -1,11 +1,11 @@
 # Cloud mode (rclone)
 
-Everything goes through two rclone remotes defined in the user's `rclone.conf`:
+Everything goes through two rclone remotes that the user configured (in rclone's config file or as `RCLONE_CONFIG_*` environment variables; you never read or handle either):
 
 - `work:` is the only folder you may touch (an `alias` of one folder in the Proton account).
 - `backup:` is where backups live, a sibling folder outside `work:`.
 
-**Never use the underlying `proton:` remote directly** and never run `rclone config show/dump/obscure/reveal` (rule 8). Using only `work:` keeps every path inside the root even if a path contains `..`: tested with rclone, such a path does not leave the aliased folder.
+**Never use the underlying `proton:` remote directly** and never run `rclone config show/dump/obscure/reveal` or print environment variables (rule 8). Using only `work:` keeps every path inside the root even if a path contains `..`: tested with rclone, such a path does not leave the aliased folder.
 
 Optional environment variables: `PROTON_DRIVE_EXCLUDE` (comma-separated patterns such as `Private/**,*.kdbx`: add one `--exclude "<pattern>"` per pattern to every listing, and refuse to touch matching paths), `PROTON_DRIVE_READ_ONLY` (`1` disables writes), `PROTON_DRIVE_LARGE_MB` (default 100).
 
@@ -16,13 +16,12 @@ Each Bash call starts a fresh shell, so repeat setup lines when you need them. `
 ```bash
 command -v rclone >/dev/null || echo "rclone missing: see references/cloud-setup.md"
 rclone version | head -1                      # needs v1.66 or newer
-mkdir -p ~/.config/rclone
-[ -f ~/.config/rclone/rclone.conf ] || { printf %s "$PROTON_RCLONE_CONF_B64" | base64 -d > ~/.config/rclone/rclone.conf; chmod 600 ~/.config/rclone/rclone.conf; }
+rclone listremotes | grep -x 'work:' && rclone listremotes | grep -x 'backup:'   # both must be listed
 rclone lsjson --max-depth 1 work: >/dev/null && echo "login, network and root OK"
 rclone lsjson --max-depth 1 backup: >/dev/null && echo "backup folder OK"
 ```
 
-If the last commands fail, read the error. Typical causes: a host is not in the environment's network allowlist (the proxy says "no rule allows host": tell the user which host to allow, do not look for a way around the proxy), session tokens expired (the user must re-export the login, see `cloud-setup.md`), or the root folder does not exist in the Proton account.
+If the last commands fail, read the error. Typical causes: a host is not in the environment's network allowlist (the proxy says "no rule allows host": tell the user which host to allow, do not look for a way around the proxy), session tokens expired (the user must renew the login, see `cloud-setup.md`), or the root folder does not exist in the Proton account.
 
 ## List, find, inspect
 

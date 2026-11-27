@@ -26,11 +26,12 @@ jobs:
           set -euo pipefail
           T=$(mktemp -d); mkdir -p "$T/acct/Work/sub" "$T/acct/_backups" "$T/acct/Secret"
           echo old > "$T/acct/Work/a.txt"; echo deep > "$T/acct/Work/sub/b.txt"; echo secret > "$T/acct/Secret/s.txt"
-          mkdir -p ~/.config/rclone
-          printf '[proton]\ntype = alias\nremote = %s/acct\n\n[work]\ntype = alias\nremote = proton:Work\n\n[backup]\ntype = alias\nremote = proton:_backups\n' "$T" > ~/.config/rclone/rclone.conf
-          export PROTON_RCLONE_CONF_B64=$(base64 -w0 ~/.config/rclone/rclone.conf); rm ~/.config/rclone/rclone.conf
+          # remotes defined only through environment variables, as described in cloud-setup.md (option A)
+          export RCLONE_CONFIG="$T/none.conf" RCLONE_CONFIG_PROTON_TYPE=alias RCLONE_CONFIG_PROTON_REMOTE="$T/acct"
+          export RCLONE_CONFIG_WORK_TYPE=alias RCLONE_CONFIG_WORK_REMOTE=proton:Work
+          export RCLONE_CONFIG_BACKUP_TYPE=alias RCLONE_CONFIG_BACKUP_REMOTE=proton:_backups
           # health check, as written in cloud-mode.md
-          [ -f ~/.config/rclone/rclone.conf ] || { printf %s "$PROTON_RCLONE_CONF_B64" | base64 -d > ~/.config/rclone/rclone.conf; chmod 600 ~/.config/rclone/rclone.conf; }
+          rclone listremotes | grep -x 'work:' && rclone listremotes | grep -x 'backup:'
           rclone lsjson --max-depth 1 work: >/dev/null; rclone lsjson --max-depth 1 backup: >/dev/null
           # paths with .. do not leave the root
           [ -z "$(rclone lsf 'work:../Secret' 2>/dev/null || true)" ]
