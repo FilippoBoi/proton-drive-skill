@@ -1,14 +1,13 @@
 {
   "name": "proton-drive",
   "displayName": "Proton Drive",
-  "version": "0.3.0",
-  "description": "Work on your Proton Drive files from Claude, from a synced folder or the cloud (rclone). Instructions only, no bundled code: rules for a sandboxed root, backups before changes and confirmation for destructive actions.",
+  "version": "0.4.0",
+  "description": "Work on files in the folder synced by the Proton Drive desktop app. Instructions only, no bundled code: rules for a sandboxed root, backups before changes and confirmation for destructive actions.",
   "license": "MIT",
   "keywords": [
     "proton",
     "proton-drive",
     "files",
-    "rclone",
     "backup"
   ],
   "repository": "https://github.com/FilippoBoi/proton-drive-skill",

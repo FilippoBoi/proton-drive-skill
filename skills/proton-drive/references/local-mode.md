@@ -1,4 +1,4 @@
-# Local mode (folder synced by the Proton Drive app)
+# Working in the folder synced by the Proton Drive app
 
 You work with ordinary file tools and shell commands on the folder that the desktop app keeps synced. The app uploads every change within seconds.
 
