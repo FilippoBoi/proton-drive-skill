@@ -26,10 +26,9 @@ jobs:
           set -euo pipefail
           T=$(mktemp -d); mkdir -p "$T/acct/Work/sub" "$T/acct/_backups" "$T/acct/Secret"
           echo old > "$T/acct/Work/a.txt"; echo deep > "$T/acct/Work/sub/b.txt"; echo secret > "$T/acct/Secret/s.txt"
-          # remotes defined only through environment variables, as described in cloud-setup.md (option A)
-          export RCLONE_CONFIG="$T/none.conf" RCLONE_CONFIG_PROTON_TYPE=alias RCLONE_CONFIG_PROTON_REMOTE="$T/acct"
-          export RCLONE_CONFIG_WORK_TYPE=alias RCLONE_CONFIG_WORK_REMOTE=proton:Work
-          export RCLONE_CONFIG_BACKUP_TYPE=alias RCLONE_CONFIG_BACKUP_REMOTE=proton:_backups
+          # alias remotes in a throwaway config; "proton" stands in for the real account
+          export RCLONE_CONFIG="$T/test.conf"
+          printf '[proton]\ntype = alias\nremote = %s\n[work]\ntype = alias\nremote = proton:Work\n[backup]\ntype = alias\nremote = proton:_backups\n' "$T/acct" > "$RCLONE_CONFIG"
           # health check, as written in cloud-mode.md
           rclone listremotes | grep -x 'work:' && rclone listremotes | grep -x 'backup:'
           rclone lsjson --max-depth 1 work: >/dev/null; rclone lsjson --max-depth 1 backup: >/dev/null

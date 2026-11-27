@@ -1,7 +1,7 @@
 {
   "name": "proton-drive",
   "displayName": "Proton Drive",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Work on your Proton Drive files from Claude, from a synced folder or the cloud (rclone). Instructions only, no bundled code: rules for a sandboxed root, backups before changes and confirmation for destructive actions.",
   "license": "MIT",
   "keywords": [
@@ -19,18 +19,5 @@
   "icon": "./.claude-plugin/icon.png",
   "supportUrl": "https://github.com/FilippoBoi/proton-drive-skill/issues",
   "documentationUrl": "https://github.com/FilippoBoi/proton-drive-skill#readme",
-  "privacyPolicyUrl": "https://github.com/FilippoBoi/proton-drive-skill/blob/main/PRIVACY.md",
-  "userConfig": {
-    "rclone_conf_b64": {
-      "type": "string",
-      "title": "rclone config (base64), optional",
-      "description": "Only for cloud mode on Linux or macOS: your rclone config (the remotes proton, work and backup) as one base64 string, see skills/proton-drive/references/cloud-setup.md. Kept in secure storage; a session-start hook writes it to ~/.config/rclone/rclone.conf only if no rclone config exists there. Leave empty if rclone is already configured.",
-      "sensitive": true
-    }
-  },
-  "network": {
-    "hosts": [
-      "mail.proton.me"
-    ]
-  }
+  "privacyPolicyUrl": "https://github.com/FilippoBoi/proton-drive-skill/blob/main/PRIVACY.md"
 }
